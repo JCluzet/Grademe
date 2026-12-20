@@ -50,7 +50,7 @@ describe("SessionStatus", () => {
         />,
       ).lastFrame() ?? "";
 
-    expect(frame).toContain("Level 2 / 4");
+    expect(frame).toContain("Level 3 / 4");
     expect(frame).toContain("REAL mode · Your grade will be counted");
     expect(frame).toContain("50/100");
     expect(frame).toContain("Assignments:");
@@ -88,6 +88,17 @@ describe("SessionStatus", () => {
     expect(frame).toContain("2 unsuccessful attempts (Failure)");
   });
 
+  it("numbers the final level from one and flags rounded point estimates", () => {
+    const session = makeSession({ currentLevel: 5, currentTry: 1, totalLevels: 6, score: 83, pointsPerLevel: 17 });
+    const frame = render(
+      <SessionStatus dir="~/exam" exercise={exercise} nowMs={Date.now()} session={session} />,
+    ).lastFrame() ?? "";
+
+    expect(frame).toContain("Level 6 / 6");
+    expect(frame).toContain("≈17 potential points");
+    expect(frame).toContain("1 unsuccessful attempt (Failure)");
+  });
+
   it("renders the end date and the remaining time", () => {
     const session = makeSession();
     const frame =
@@ -119,6 +130,7 @@ describe("SessionStatus", () => {
         <SessionStatus dir="~/exam" exercise={exercise} nowMs={Date.now()} session={session} />,
       ).lastFrame() ?? "";
 
+    expect(frame).toContain("Level 1 / 4");
     expect(frame).toContain("(Current)");
     expect(frame).not.toContain("(Failure)");
     expect(frame).not.toContain("(Success)");

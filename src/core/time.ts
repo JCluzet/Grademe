@@ -11,5 +11,5 @@ export function formatRemaining(ms: number): string {
 
   const mm = String(minutes).padStart(2, "0");
   const ss = String(seconds).padStart(2, "0");
-  return `${String(hours)}hrs, ${mm}min and ${ss}sec`;
+  return `${String(hours)}${hours === 1 ? "hr" : "hrs"}, ${mm}min and ${ss}sec`;
 }

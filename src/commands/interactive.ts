@@ -1,14 +1,12 @@
 import { render } from "ink";
 import { createElement } from "react";
 
-import { runBrowserLogin } from "./login";
 import { GrademeApi } from "../api/client";
 import type { ParsedArgs } from "../args";
 import { confirmLogin } from "../auth/login-confirmation";
 import { assertCredentialIssuer, configDir, resolveApiUrl } from "../config/paths";
 import { FileTokenStore, type Creds } from "../config/token-store";
 import { CliError, EXIT } from "../errors";
-import { reportCliError } from "./report-cli-error";
 import {
   clearSubmissionExcept,
   ensureWritableDir,
@@ -19,6 +17,8 @@ import {
 } from "../fs/workspace";
 import { enterAltScreen } from "../ui/alt-screen";
 import { App, type AppFs, type ExitReason } from "../ui/App";
+import { runBrowserLogin } from "./login";
+import { reportCliError } from "./report-cli-error";
 
 const DISCONNECT_MESSAGE = "You have been disconnected after using Ctrl+C\n";
 

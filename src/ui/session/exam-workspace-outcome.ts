@@ -1,9 +1,9 @@
 import type { CliExerciseContent, GradeExerciseResult } from "@grademe/contracts";
 
-import type { WriteTraceArgs } from "./ExamWorkspace";
 import { buildTraceModel, failureHeadline, renderTrace } from "../../core/trace/build-trace";
 import { CLI_VERSION } from "../../version";
 import type { GradingRunOutcome } from "../hooks/useGradingRun";
+import type { WriteTraceArgs } from "./ExamWorkspace";
 
 export interface FailureTraceContext {
   attempt: number;

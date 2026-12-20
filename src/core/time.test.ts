@@ -19,6 +19,10 @@ describe("formatRemaining", () => {
     );
   });
 
+  it("uses the singular with one hour left", () => {
+    expect(formatRemaining(HOUR + 2 * MINUTE)).toBe("1hr, 02min and 00sec");
+  });
+
   it("shows zero hours when under an hour", () => {
     expect(formatRemaining(12 * MINUTE + 30 * SECOND)).toBe("0hrs, 12min and 30sec");
   });

@@ -4,6 +4,7 @@ import TextInput from "ink-text-input";
 import type { ReactNode } from "react";
 
 import type { GradingProgress } from "../../core/sse-reducer";
+import { levelSubmissionDir } from "../../fs/workspace";
 import { Hints } from "../components/Hints";
 import { THEME } from "../theme";
 import { FailureBanner, SuccessBanner } from "./Banners";
@@ -14,7 +15,6 @@ import { GradingView } from "./GradingView";
 import { HelpText } from "./HelpText";
 import { SessionStatus } from "./SessionStatus";
 import { WorkspaceGuide } from "./WorkspaceGuide";
-import { levelSubmissionDir } from "../../fs/workspace";
 
 export type Feedback =
   | { kind: "help" }
@@ -48,7 +48,7 @@ interface ExamWorkspaceViewProps {
   onSubmit: (value: string) => void;
   progress: GradingProgress;
   lastCorrection: ExamSubmitStreamDone | null;
-  slug: string;
+  title: string;
   view: CliSessionView;
 }
 
@@ -66,7 +66,7 @@ export function ExamWorkspaceView({
   onSubmit,
   progress,
   lastCorrection,
-  slug,
+  title,
   view,
 }: ExamWorkspaceViewProps): ReactNode {
   if (mode.kind === "confirm-grademe") return <GrademeConfirm dir={dir} exercise={exercise} />;
@@ -105,7 +105,7 @@ export function ExamWorkspaceView({
   }
 
   if (mode.kind === "completed") {
-    return <CompletionScreen examTitle={slug} />;
+    return <CompletionScreen examTitle={title} />;
   }
 
   return (

@@ -4,9 +4,9 @@ import { join } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { runLogoutCommand } from "./logout";
 import { configDir } from "../config/paths";
 import { FileTokenStore } from "../config/token-store";
+import { runLogoutCommand } from "./logout";
 
 const ISSUER = "https://issuer.example.test";
 const TOKEN = "test-only-bearer";

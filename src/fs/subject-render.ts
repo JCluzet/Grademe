@@ -17,7 +17,8 @@ export function renderSubject(content: CliExerciseContent): string {
   if (content.examples.length > 0) {
     lines.push("", "Examples:");
     for (const example of content.examples) {
-      lines.push("", `$ ${example.command}`, example.output);
+      const prompt = content.language === "python" && !/^python3?\s/.test(example.command) ? ">>>" : "$";
+      lines.push("", `${prompt} ${example.command}`, example.output);
     }
   }
 

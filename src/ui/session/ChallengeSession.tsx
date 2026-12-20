@@ -22,6 +22,7 @@ export interface ChallengeSessionProps {
   fs: ChallengeSessionFs;
   dir: string;
   slug: string;
+  title: string;
   onComplete: () => void;
   openUrl: (url: string) => boolean;
 }
@@ -31,6 +32,7 @@ export function ChallengeSession({
   fs,
   dir,
   slug,
+  title,
   onComplete,
   openUrl,
 }: ChallengeSessionProps): ReactNode {
@@ -66,7 +68,7 @@ export function ChallengeSession({
   }
 
   if (session.status === "completed") {
-    return <CompletionScreen examTitle={slug} />;
+    return <CompletionScreen examTitle={title} />;
   }
 
   const view = session.session;
@@ -87,6 +89,7 @@ export function ChallengeSession({
       lastCorrection={lastCorrection}
       openUrl={openUrl}
       slug={slug}
+      title={title}
       view={view}
     />
   );

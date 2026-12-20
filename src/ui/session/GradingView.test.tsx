@@ -2,8 +2,8 @@ import type { GradeTestResult } from "@grademe/contracts";
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
 
-import { GradingView } from "./GradingView";
 import type { GradingProgress } from "../../core/sse-reducer";
+import { GradingView } from "./GradingView";
 
 function makeTest(overrides: Partial<GradeTestResult>): GradeTestResult {
   return {

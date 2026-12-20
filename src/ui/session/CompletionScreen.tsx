@@ -12,7 +12,7 @@ export function CompletionScreen({ examTitle }: CompletionScreenProps): ReactNod
   return (
     <Box flexDirection="column">
       <Text bold color={THEME.completed}>
-        ✓ Congratulations! You have finished {examTitle} !
+        ✓ Congratulations! You have finished {examTitle}.
       </Text>
       <Box height={1} />
       <Text>Challenge complete. Thanks for practicing with Grademe.</Text>

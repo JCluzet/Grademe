@@ -94,7 +94,7 @@ function harness(over: { view?: CliSessionView; content?: CliExerciseContent } =
 
 function renderSession(h: Harness): ReturnType<typeof render> {
   return render(
-    <ChallengeSession api={h.api} dir="/tmp/x" fs={h.fs} onComplete={h.onComplete} openUrl={h.openUrl} slug="exam-a" />,
+    <ChallengeSession api={h.api} dir="/tmp/x" fs={h.fs} onComplete={h.onComplete} openUrl={h.openUrl} slug="exam-a" title="Challenge A" />,
   );
 }
 

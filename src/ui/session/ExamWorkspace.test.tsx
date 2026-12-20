@@ -9,14 +9,14 @@ import type {
 import { cleanup, render } from "ink-testing-library";
 import { afterEach, describe, expect, it, vi, type Mock } from "vitest";
 
+import { CLI_VERSION } from "../../version";
+import type { GradingApi } from "../hooks/useGradingRun";
 import {
   ExamWorkspace,
   type ExamWorkspaceFs,
   type WriteTraceArgs,
 } from "./ExamWorkspace";
 import { compileFrame, doneFrame, runOf } from "./test-helpers";
-import { CLI_VERSION } from "../../version";
-import type { GradingApi } from "../hooks/useGradingRun";
 
 const ENTER = "\r";
 const ARROW_UP = "\x1b[A";
@@ -146,6 +146,7 @@ function renderWorkspace(
       onComplete={h.onComplete}
       openUrl={h.openUrl}
       slug="exam-a"
+      title="Strings & Sequences"
       view={view}
     />,
   );
@@ -240,6 +241,28 @@ describe("ExamWorkspace", () => {
     await waitFor(() => built.h.onRefresh.mock.calls.length > 0);
     expect(built.h.onRefresh).toHaveBeenCalledTimes(1);
     expect(built.h.onComplete).not.toHaveBeenCalled();
+  });
+
+  it("shows the challenge title after the last level and accepts a retry after cooldown", async () => {
+    const instance = renderWorkspace(harness({
+      view: session({ cooldownUntil: new Date(Date.now() - 1).toISOString() }),
+      done: {
+        completedLevelsCount: 1,
+        cooldownUntil: null,
+        examCompleted: true,
+        levelPassed: true,
+        result: result({ passed: true }),
+      },
+    }));
+    await waitForStatus(instance);
+    await type(instance, "grademe");
+    await waitFor(() => (instance.lastFrame() ?? "").includes(GRADING_CONFIRM_TEXT));
+    await delay(20);
+    instance.stdin.write("y");
+    await waitFor(() => (instance.lastFrame() ?? "").includes("✓ SUCCESS"));
+    await delay(20);
+    instance.stdin.write(ENTER);
+    await waitFor(() => (instance.lastFrame() ?? "").includes("You have finished Strings & Sequences."));
   });
 
   it("grademe fail path: FailureBanner shown and trace written", async () => {
@@ -396,11 +419,12 @@ describe("ExamWorkspace", () => {
     built.h.api.submitExamStream = submitExamStream;
     const instance = renderWorkspace(built);
     await waitForStatus(instance);
+    expect(instance.lastFrame()).toContain("You can grade again in");
+    await type(instance, "help");
+    await waitFor(() => !(instance.lastFrame() ?? "").includes("You can grade again in"));
     await type(instance, "grademe");
-    await waitFor(() => (instance.lastFrame() ?? "").includes(GRADING_CONFIRM_TEXT));
-    await delay(20);
-    instance.stdin.write("y");
-    await waitFor(() => (instance.lastFrame() ?? "").includes("ERROR: You must wait at least"));
+    await waitFor(() => (instance.lastFrame() ?? "").includes("You can grade again in"));
+    expect(instance.lastFrame()).not.toContain(GRADING_CONFIRM_TEXT);
     expect(submitExamStream).not.toHaveBeenCalled();
   });
 

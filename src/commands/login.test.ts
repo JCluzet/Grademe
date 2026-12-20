@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { parseArgs } from "../args";
+import type { LoginDeps } from "../auth/login-flow";
 import { runInteractive } from "./interactive";
 import { runLoginCommand } from "./login";
-import type { LoginDeps } from "../auth/login-flow";
 
 const harness = vi.hoisted(() => ({
   load: vi.fn(),

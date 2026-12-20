@@ -44,7 +44,7 @@ type Flow =
   | { step: "dir" }
   | { step: "menu" }
   | { step: "reveal"; slug: string }
-  | { step: "exam"; slug: string };
+  | { step: "exam"; slug: string; title: string };
 
 export function App({
   api,
@@ -144,6 +144,7 @@ function Screen({
           onComplete={() => { setFlow({ step: "menu" }); }}
           openUrl={openUrl}
           slug={flow.slug}
+          title={flow.title}
         />
       </Panel>
     );
@@ -209,7 +210,7 @@ function CatalogStep({ api, flow, initialChallenge, setFlow }: CatalogStepProps)
         exam={exam}
         onBack={() => { setFlow({ step: "menu" }); }}
         onStart={() => {
-          setFlow({ step: "exam", slug: exam.slug });
+          setFlow({ step: "exam", slug: exam.slug, title: exam.title });
         }}
       />
     );

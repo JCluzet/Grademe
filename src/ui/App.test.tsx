@@ -159,6 +159,7 @@ describe("App", () => {
     }
     await waitFor(() => (instance.lastFrame() ?? "").includes("Congratulations"));
     expect(getCatalog).toHaveBeenCalledTimes(1);
+    expect(instance.lastFrame()).toContain("You have finished First challenge.");
     expect(instance.lastFrame()).toContain("Press enter to choose another challenge");
     await press(ENTER);
     await waitFor(() => getCatalog.mock.calls.length === 2 && (instance.lastFrame() ?? "").includes("Second challenge"));

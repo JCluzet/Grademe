@@ -4,20 +4,10 @@ import type {
   ExamSubmitStreamDone,
   SubmittedFile,
 } from "@grademe/contracts";
-import { useApp, useInput } from "ink";
+import { useApp, useInput, useIsScreenReaderEnabled, useStdout } from "ink";
 import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
-import { cooldownMessage } from "./cooldown";
-import { runExamCommand } from "./exam-commands";
-import { buildFailureTrace, gradingFailureMessage } from "./exam-workspace-outcome";
-import {
-  ExamWorkspaceView,
-  RESULT_FAIL_MODE,
-  RESULT_PASS_MODE,
-  type ExamWorkspaceMode,
-  type Feedback,
-} from "./ExamWorkspaceView";
 import { parseExamCommand } from "../../core/exam-command";
 import { validateSubmission } from "../../core/submission";
 import { CliError } from "../../errors";
@@ -27,6 +17,16 @@ import {
   type GradingRunOutcome,
 } from "../hooks/useGradingRun";
 import { usePromptHistory } from "../hooks/usePromptHistory";
+import { remainingCooldown } from "./cooldown";
+import { runExamCommand } from "./exam-commands";
+import { buildFailureTrace, gradingFailureMessage } from "./exam-workspace-outcome";
+import {
+  ExamWorkspaceView,
+  RESULT_FAIL_MODE,
+  RESULT_PASS_MODE,
+  type ExamWorkspaceMode,
+  type Feedback,
+} from "./ExamWorkspaceView";
 
 const ELAPSED_TICK_MS = 250;
 
@@ -47,6 +47,7 @@ export interface ExamWorkspaceProps {
   fs: ExamWorkspaceFs;
   dir: string;
   slug: string;
+  title: string;
   view: CliSessionView;
   exercise: CliExerciseContent;
   onRefresh: () => void;
@@ -61,6 +62,7 @@ export function ExamWorkspace({
   fs,
   dir,
   slug,
+  title,
   view,
   exercise,
   onRefresh,
@@ -77,6 +79,17 @@ export function ExamWorkspace({
   const { recallKey, remember } = usePromptHistory({ active: mode.kind === "idle", input, setInput });
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [elapsedMs, setElapsedMs] = useState(0);
+
+  const { stdout } = useStdout();
+  const screenReader = useIsScreenReaderEnabled();
+  const showStatus = mode.kind === "idle" && mode.feedback === null;
+
+  useEffect(() => {
+    if (!showStatus || screenReader || !("isTTY" in stdout && stdout.isTTY) ||
+        process.env["TERM"] === "dumb" || process.env["GRADEME_REDUCED_MOTION"] === "1") return;
+    const id = setInterval(() => { setNowMs(Date.now()); }, 1000);
+    return () => { clearInterval(id); };
+  }, [screenReader, showStatus, stdout]);
 
   const toIdle = useCallback((feedback: Feedback | null): void => {
     setMode({ feedback, kind: "idle" });
@@ -119,14 +132,6 @@ export function ExamWorkspace({
   );
 
   const startGrading = useCallback((): void => {
-    if (view.cooldownUntil !== null) {
-      const remaining = Date.parse(view.cooldownUntil) - Date.now();
-      if (remaining > 0) {
-        toIdle({ kind: "message", text: cooldownMessage(remaining), tone: "error" });
-        return;
-      }
-    }
-
     void fs
       .readSubmission(dir, exercise)
       .then((files) => {
@@ -146,7 +151,7 @@ export function ExamWorkspace({
           tone: "error",
         });
       });
-  }, [dir, exercise, finishGrading, fs, grading, toIdle, view.cooldownUntil]);
+  }, [dir, exercise, finishGrading, fs, grading, toIdle]);
 
   const { cancel } = grading;
   useEffect(() => cancel, [cancel]);
@@ -164,9 +169,11 @@ export function ExamWorkspace({
 
   const dispatch = useCallback(
     (raw: string): void => {
-      runExamCommand(parseExamCommand(raw), { openUrl, setMode, setNowMs, toIdle });
+      const command = parseExamCommand(raw);
+      const coolingDown = command === "grademe" && remainingCooldown(view.cooldownUntil, Date.now()) > 0;
+      runExamCommand(coolingDown ? "status" : command, { openUrl, setMode, setNowMs, toIdle });
     },
-    [openUrl, toIdle],
+    [openUrl, toIdle, view.cooldownUntil],
   );
 
   const onSubmit = useCallback(
@@ -226,7 +233,7 @@ export function ExamWorkspace({
       onSubmit={onSubmit}
       progress={grading.progress}
       lastCorrection={grading.progress.done ?? lastCorrection}
-      slug={slug}
+      title={title}
       view={view}
     />
   );

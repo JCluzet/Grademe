@@ -18,6 +18,19 @@ const content: CliExerciseContent = {
 };
 
 describe("renderSubject", () => {
+  it("distinguishes Python calls from shell commands", () => {
+    const text = renderSubject({
+      ...content,
+      language: "python",
+      examples: [
+        { command: "length('rope')", output: "4" },
+        { command: "python3 length.py rope", output: "4" },
+      ],
+    });
+    expect(text).toContain(">>> length('rope')\n4");
+    expect(text).toContain("$ python3 length.py rope\n4");
+  });
+
   it("renders the subject.en.txt layout in order", () => {
     const text = renderSubject(content);
 

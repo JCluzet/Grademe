@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import { DEFAULT_API_URL } from "../version";
 import {
   assertCredentialIssuer,
   configDir,
   resolveApiUrl,
 } from "./paths";
-import { DEFAULT_API_URL } from "../version";
 
 const ENV_KEYS = ["XDG_CONFIG_HOME", "APPDATA", "HOME", "GRADEME_API_URL"] as const;
 const STORED_URL = "https://stored.test";

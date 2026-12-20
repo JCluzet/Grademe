@@ -48,7 +48,9 @@ No Node.js on your machine? Install the native build instead. It updates itself 
 curl -fsSL https://grademe.io/install.sh | bash
 ```
 
-Pick a challenge and confirm it, the clock starts. The subject lands in `subject/subject.en.txt`. Put your files in `submission/<assignment>/`, then type `grademe` at the prompt to submit. Tests stream in as they run: pass and you move on to the next level, fail and you get the trace plus a cooldown before the next try.
+To preview the six Python levels of **Strings & Sequences**, run `grademe --challenge python-sequences` with the native build or `make ARGS="--challenge python-sequences"` from the repository. The clock starts when you confirm.
+
+Read `subject/subject.en.txt` and save the expected files in `submission/<assignment>/`. For Python, use the exact `.py` filename and the function or class signatures in the subject. Type `grademe` at the prompt to submit. Tests stream in as they run. Pass and you move on to the next level. Fail and you get the trace plus a cooldown before the next try.
 
 The prompt is not a shell. It understands `grademe`, `status`, `workspace`, `result`, `help` and `finish`. Keep it in one tab and your editor in another. Your progress is saved on your account, so you can quit and come back later (the clock keeps running).
 

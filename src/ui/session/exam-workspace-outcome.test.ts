@@ -1,8 +1,8 @@
 import type { CliExerciseContent, GradeExerciseResult, GradeTestResult } from "@grademe/contracts";
 import { describe, expect, it } from "vitest";
 
-import { buildFailureTrace } from "./exam-workspace-outcome";
 import { CLI_VERSION } from "../../version";
+import { buildFailureTrace } from "./exam-workspace-outcome";
 
 const EXERCISE: CliExerciseContent = {
   allowedFunctions: ["write"],

@@ -1,8 +1,8 @@
 import type { CliAuthTokenResponse } from "@grademe/contracts";
 
-import type { Loopback, LoopbackOptions } from "./loopback-server";
 import type { Creds } from "../config/token-store";
 import { challengeFromVerifier, genCodeVerifier, genState } from "../core/pkce";
+import type { Loopback, LoopbackOptions } from "./loopback-server";
 
 const LOGIN_TIMEOUT_MS = 300_000;
 
